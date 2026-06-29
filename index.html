@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ice — Design Prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #141925;
+    --panel-hover: #1b2230;
+    --border: #232b3a;
+    --text: #e6eaf2;
+    --muted: #8a93a6;
+    --accent: #5ec8ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Bai Jamjuree", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 72px 24px 96px; }
+  header { margin-bottom: 48px; }
+  .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+  }
+  h1 { font-size: 40px; font-weight: 700; line-height: 1.1; margin-bottom: 12px; }
+  .sub { font-size: 16px; color: var(--muted); max-width: 540px; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 22px 22px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-decoration: none; color: inherit;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+  .card:hover { background: var(--panel-hover); border-color: var(--accent); transform: translateY(-2px); }
+  .card .tag { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .card h2 { font-size: 19px; font-weight: 600; }
+  .card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .card .open { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+  footer { margin-top: 56px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Ice Project</div>
+      <h1>Design Prompts</h1>
+      <p class="sub">UI design explorations for the Ice delivery platform — client, host, tablet, and the shared design system.</p>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="designs/IceDesignSystem.dc.html">
+        <span class="tag">Foundation</span>
+        <h2>Design System</h2>
+        <p>Colors, typography, components, and tokens.</p>
+        <span class="open">Open design</span>
+      </a>
+      <a class="card" href="designs/Ice%20Delivery%20System.dc.html">
+        <span class="tag">Overview</span>
+        <h2>Ice Delivery System</h2>
+        <p>End-to-end flow of the delivery platform.</p>
+        <span class="open">Open design</span>
+      </a>
+      <a class="card" href="designs/IceClientUI.dc.html">
+        <span class="tag">Client</span>
+        <h2>Client UI</h2>
+        <p>Customer-facing ordering interface.</p>
+        <span class="open">Open design</span>
+      </a>
+      <a class="card" href="designs/IceClientTablet.dc.html">
+        <span class="tag">Client</span>
+        <h2>Client Tablet</h2>
+        <p>Tablet layout for the client experience.</p>
+        <span class="open">Open design</span>
+      </a>
+      <a class="card" href="designs/IceHostUI.dc.html">
+        <span class="tag">Host</span>
+        <h2>Host UI</h2>
+        <p>Operator and host management screens.</p>
+        <span class="open">Open design</span>
+      </a>
+    </div>
+
+    <footer>
+      Notes: <a href="designs/uploads/ice-design-prompts.md">ice-design-prompts.md</a>
+    </footer>
+  </div>
+</body>
+</html>
