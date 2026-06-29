@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#9E2B25; --primary-2:#7C1F1B; --primary-soft:#C0463C;
+    --accent:#C9A227; --accent-2:#A8851C;
+    --cash:#1E7A4D; --cash-soft:#E3F1E8;
+    --credit:#C0821B; --credit-soft:#FBEFD6;
+    --pending:#2D6E8E; --pending-soft:#E2EFF4;
+    --danger:#B23A3A; --danger-soft:#F8E5E3;
+    --bg:#FBF6EE; --surface:#FFFFFF; --surface-2:#F6EEE0;
+    --ink:#2A1712; --ink-2:#6B4A3A; --ink-3:#98796A;
+    --line:#E8DCC8; --line-strong:#D8C6A8;
+    --sh-sm:0 1px 2px rgba(120,60,20,.06), 0 1px 3px rgba(120,60,20,.09);
+    --sh-lg:0 8px 30px rgba(120,60,20,.16), 0 3px 10px rgba(120,60,20,.08);
+    --font-display:"Bai Jamjuree",system-ui,sans-serif;
+    --font-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+    --font-mm:"Noto Sans Myanmar","IBM Plex Sans Thai",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box} body{margin:0}
+  svg.lucide{width:1em;height:1em;stroke-width:1.75;display:block;flex:none}
+  .tabscroll::-webkit-scrollbar{width:8px} .tabscroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:6px}
+</style>
+</helmet>
+<div style="min-height:100vh;background:radial-gradient(circle at 50% 0%, #F3E6CE, #EAD9BC);font-family:var(--font-body);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 16px 44px;-webkit-font-smoothing:antialiased">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:32px;height:32px;border-radius:9px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px"><i data-lucide="snowflake"></i></div>
+    <div style="font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--primary-2)">แอปพนักงานส่ง · แท็บเล็ต</div>
+    <a href="IceClientUI.dc.html" style="margin-left:6px;font-size:12px;font-weight:600;color:var(--primary);text-decoration:none;border:1.5px solid var(--primary-soft);padding:6px 11px;border-radius:9px">เวอร์ชันมือถือ</a>
+    <a href="IceHostUI.dc.html" style="font-size:12px;font-weight:600;color:var(--primary);text-decoration:none;border:1.5px solid var(--primary-soft);padding:6px 11px;border-radius:9px">Host →</a>
+  </div>
+
+  <div style="width:1080px;max-width:100%;background:#1a0f0a;border-radius:34px;padding:14px;box-shadow:var(--sh-lg)">
+    <div style="position:relative;width:1052px;height:760px;background:var(--bg);border-radius:22px;overflow:hidden">{{ screen }}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    lang: 'th', screen: 'login', pin: '', user: null, cur: 0,
+    stops: [
+      {c:'ร้านน้ำแข็งทิพย์', addr:'ปากซอย ตรงข้ามวัด', qty:10, unit:'น้ำแข็งหลอด', price:120, amt:1200, allow:true, status:'pending', photo:false, gps:false},
+      {c:'ก๋วยเตี๋ยวเรือป้านิด', addr:'ตลาดเช้า ล็อก 12', qty:5, unit:'น้ำแข็งบด', price:90, amt:450, allow:false, status:'pending', photo:false, gps:false},
+      {c:'คาเฟ่ริมคลอง', addr:'ริมคลอง เลยสะพาน 50ม.', qty:8, unit:'น้ำแข็งหลอด', price:100, amt:800, allow:true, status:'pending', photo:false, gps:false},
+      {c:'ตลาดสดบางพลี (เจ๊หมวย)', addr:'หน้าตลาด โซน B', qty:20, unit:'น้ำแข็งซอง', price:120, amt:2400, allow:true, status:'pending', photo:false, gps:false},
+      {c:'โรงแรมบ้านสวน', addr:'หลังครัว ประตู 2', qty:12, unit:'น้ำแข็งหลอด', price:133, amt:1600, allow:true, status:'pending', photo:false, gps:false},
+    ],
+    sheet:false, creditModal:false, cashAmt:0, toast:null,
+    failModal:false, failReason:null, failPhoto:false,
+  };
+
+  T = {
+    th:{ greet:'สวัสดี', route:'เส้นทางวันนี้', offline:'ออฟไลน์', done:'ส่งแล้ว', pending:'รอส่ง', cash:'เก็บเงินสด', credit:'ลงเครดิต', photo:'ถ่ายรูป', gps:'จับพิกัด GPS', total:'ยอดรวม', summary:'สรุปงาน', sync:'ส่งข้อมูลเข้าเครื่องบ้าน', confirm:'ยืนยันรับเงิน', pinTitle:'ใส่ PIN 4 หลัก', selStaff:'เลือกพนักงาน', taken:'บันทึกแล้ว', creditLocked:'ลูกค้ายังไม่เปิดเครดิต', reqCredit:'ขอเปิดเครดิตใหม่', allowed:'เครดิตได้', detail:'รายละเอียดจุดส่ง', waitApprove:'รออนุมัติจากเจ้าของ', custName:'ชื่อลูกค้า', limit:'วงเงินที่ขอ', reason:'เหตุผล', sendReq:'ส่งคำขอ', cashDay:'เงินสด', creditDay:'เครดิต', sent:'ส่งสำเร็จ', newReq:'คำขอใหม่', pendingSync:'รอ sync', amount:'จำนวนเงิน', pickStop:'เลือกจุดส่งทางซ้าย', unit:'หน่วย', items:'รายการ', failBtn:'ส่งไม่สำเร็จ', failTitle:'บันทึกส่งไม่สำเร็จ', failed:'ส่งไม่สำเร็จ', selectReason:'เลือกเหตุผล', failPhoto:'ถ่ายรูปหน้างาน (บังคับ)', failConfirm:'ยืนยันส่งไม่สำเร็จ', reasons:['ร้านปิด','ลูกค้ายกเลิก','ไม่มีคนรับของ','หาที่อยู่ไม่พบ','น้ำแข็งละลาย/เสียหาย','อื่น ๆ'] },
+    mm:{ greet:'မင်္ဂလာပါ', route:'ဒီနေ့ လမ်းကြောင်း', offline:'အော့ဖ်လိုင်း', done:'ပို့ပြီး', pending:'စောင့်ဆိုင်း', cash:'ငွေသား ကောက်ခံ', credit:'အကြွေး တင်', photo:'ဓာတ်ပုံရိုက်', gps:'GPS မှတ်', total:'စုစုပေါင်း', summary:'အလုပ်အကျဉ်း', sync:'အိမ်စက်သို့ ပို့မည်', confirm:'ငွေလက်ခံ အတည်ပြု', pinTitle:'PIN ၄ လုံး ထည့်ပါ', selStaff:'ဝန်ထမ်း ရွေးပါ', taken:'မှတ်တမ်းတင်ပြီး', creditLocked:'အကြွေး မဖွင့်ရသေး', reqCredit:'အကြွေးဖွင့်ရန် တောင်းဆို', allowed:'အကြွေးရ', detail:'ပို့ဆောင်မှု အသေးစိတ်', waitApprove:'ပိုင်ရှင် ခွင့်ပြုချက် စောင့်ဆိုင်း', custName:'ဖောက်သည် အမည်', limit:'တောင်းသော လိမိတ်', reason:'အကြောင်းပြချက်', sendReq:'တောင်းဆိုမှု ပို့မည်', cashDay:'ငွေသား', creditDay:'အကြွေး', sent:'ပို့ပြီး', newReq:'တောင်းဆိုမှုသစ်', pendingSync:'sync စောင့်', amount:'ငွေပမာណ', pickStop:'ဘယ်ဘက်မှ နေရာရွေးပါ', unit:'ယူနစ်', items:'ခု', failBtn:'ပို့မအောင်မြင်', failTitle:'မအောင်မြင် မှတ်တမ်း', failed:'ပို့မအောင်မြင်', selectReason:'အကြောင်းရင်း ရွေးပါ', failPhoto:'နေရာ ဓာတ်ပုံ (မဖြစ်မနေ)', failConfirm:'မအောင်မြင် အတည်ပြု', reasons:['ဆိုင်ပိတ်','ဖောက်သည် ပယ်ဖျက်','လက်ခံသူ မရှိ','လိပ်စာ ရှာမတွေ့','ရေခဲ အရည်ပျော်','အခြား'] }
+  };
+  t(k){ return this.T[this.state.lang][k] || k; }
+  ff(){ return this.state.lang==='mm' ? 'var(--font-mm)' : 'var(--font-body)'; }
+
+  _icons(){ if(window.lucide) window.lucide.createIcons(); }
+  componentDidMount(){ this._icons(); }
+  componentDidUpdate(){ this._icons(); }
+
+  svg(name){
+    const p = {
+      banknote:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+      'notebook-pen':'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+      clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      'circle-check':'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      check:'<path d="M20 6 9 17l-5-5"/>',
+      camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+      'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+      lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      languages:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+      'wifi-off':'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+      'arrow-left':'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+      'chevron-right':'<path d="m9 18 6-6-6-6"/>',
+      'upload-cloud':'<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/>',
+      x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      delete:'<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/>',
+      'bar-chart':'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+      snowflake:'<line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>',
+      package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+      'alert-triangle':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      'x-circle':'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    }[name] || '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;display:block">'+p+'</svg>';
+  }
+  ico(n,s,c){ return React.createElement('span',{style:{fontSize:(s||20)+'px',color:c||'inherit',display:'inline-flex'},dangerouslySetInnerHTML:{__html:this.svg(n)}}); }
+
+  toggleLang(){ this.setState(s=>({lang:s.lang==='th'?'mm':'th'})); }
+  langBtn(){
+    return React.createElement('button',{onClick:()=>this.toggleLang(),style:{display:'inline-flex',alignItems:'center',gap:'6px',fontFamily:'var(--font-body)',fontWeight:600,fontSize:'13px',padding:'9px 13px',borderRadius:'10px',cursor:'pointer',border:'none',background:'rgba(255,255,255,.16)',color:'#fff'}},
+      this.ico('languages',16), this.state.lang==='th'?'ไทย ⇄ မြန်':'မြန် ⇄ ไทย');
+  }
+  flash(msg){ this.setState({toast:msg}); setTimeout(()=>this.setState({toast:null}),1600); }
+
+  renderVals(){ return { screen: this.renderScreen() }; }
+  renderScreen(){
+    const map = { login:'scLogin', main:'scMain', summary:'scSummary' };
+    const body = this[map[this.state.screen]]();
+    if(!this.state.toast) return body;
+    const h = React.createElement;
+    return h(React.Fragment,{}, body,
+      h('div',{style:{position:'absolute',left:'50%',bottom:'40px',transform:'translateX(-50%)',zIndex:60,display:'flex',alignItems:'center',gap:'9px',background:'var(--ink)',color:'#fff',padding:'13px 22px',borderRadius:'13px',fontSize:'15px',fontWeight:500,boxShadow:'var(--sh-lg)',whiteSpace:'nowrap',fontFamily:this.ff()}},
+        this.ico('circle-check',19,'#9FE3BC'), this.state.toast));
+  }
+
+  // ===== LOGIN (split) =====
+  scLogin(){
+    const h = React.createElement;
+    const ff = this.ff();
+    const staff = [{n:'สมชาย พ.'},{n:'วิรัช ก.'},{n:'อนุชา ส.'}];
+    const keys = ['1','2','3','4','5','6','7','8','9','','0','del'];
+    const active = !!this.state.user;
+    return h('div',{style:{position:'absolute',inset:0,background:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:ff}},
+      h('div',{style:{position:'absolute',top:'22px',right:'24px'}}, this.langBtn()),
+      h('div',{style:{display:'flex',gap:'0',width:'760px',background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',borderRadius:'26px',overflow:'hidden'}},
+        // left: staff
+        h('div',{style:{flex:1,padding:'34px 30px',borderRight:'1px solid rgba(255,255,255,.12)'}},
+          h('div',{style:{textAlign:'center',color:'#fff',marginBottom:'24px'}},
+            h('span',{style:{width:'64px',height:'64px',borderRadius:'18px',background:'var(--accent)',display:'inline-flex',alignItems:'center',justifyContent:'center',color:'#fff'}},this.ico('snowflake',34)),
+            h('div',{style:{fontFamily:'var(--font-display)',fontWeight:700,fontSize:'22px',marginTop:'12px'}},'ทิพย์น้ำแข็ง'),
+            h('div',{style:{opacity:.8,fontSize:'14px',marginTop:'3px'}},this.t('selStaff'))),
+          h('div',{style:{display:'flex',flexDirection:'column',gap:'11px'}},
+            staff.map((s,i)=>{ const on=this.state.user===s.n; return h('button',{key:i,onClick:()=>this.setState({user:s.n,pin:''}),style:{display:'flex',alignItems:'center',gap:'13px',background:on?'var(--accent)':'rgba(255,255,255,.1)',border:'1.5px solid '+(on?'var(--accent)':'rgba(255,255,255,.18)'),borderRadius:'15px',padding:'13px 15px',cursor:'pointer',minHeight:'62px',color:'#fff',fontFamily:ff}},
+              h('span',{style:{width:'40px',height:'40px',borderRadius:'50%',background:on?'rgba(255,255,255,.25)':'var(--accent)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'17px',fontFamily:'var(--font-display)'}},s.n[0]),
+              h('span',{style:{flex:1,textAlign:'left',fontWeight:600,fontSize:'16px'}},s.n),
+              on?this.ico('check',20):this.ico('chevron-right',20,'rgba(255,255,255,.6)')); }))),
+        // right: pin
+        h('div',{style:{width:'320px',padding:'34px 30px',display:'flex',flexDirection:'column',opacity:active?1:.45,pointerEvents:active?'auto':'none'}},
+          h('div',{style:{textAlign:'center',color:'#fff'}},
+            h('div',{style:{fontWeight:600,fontSize:'16px'}},this.t('pinTitle'))),
+          h('div',{style:{display:'flex',justifyContent:'center',gap:'14px',margin:'18px 0'}},
+            [0,1,2,3].map(i=>h('span',{key:i,style:{width:'15px',height:'15px',borderRadius:'50%',background:this.state.pin.length>i?'var(--accent)':'rgba(255,255,255,.25)'}}))),
+          h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'10px'}},
+            keys.map((k,i)=> k==='' ? h('span',{key:i})
+              : h('button',{key:i,onClick:()=>this.pinPress(k),style:{height:'56px',borderRadius:'14px',border:'none',cursor:'pointer',background:'rgba(255,255,255,.12)',color:'#fff',fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'22px',display:'flex',alignItems:'center',justifyContent:'center'}},
+                k==='del'?this.ico('delete',22):k)))))
+    );
+  }
+  pinPress(k){
+    if(k==='del'){ this.setState(s=>({pin:s.pin.slice(0,-1)})); return; }
+    const pin=(this.state.pin+k).slice(0,4); this.setState({pin});
+    if(pin.length===4) setTimeout(()=>this.setState({screen:'main',pin:''}),200);
+  }
+
+  topBar(showSummaryBtn){
+    const h=React.createElement; const ff=this.ff();
+    const stops=this.state.stops; const done=stops.filter(s=>s.status==='done').length;
+    return h('div',{style:{background:'var(--primary)',color:'#fff',padding:'16px 26px',display:'flex',alignItems:'center',gap:'18px',flex:'none'}},
+      h('span',{style:{width:'44px',height:'44px',borderRadius:'50%',background:'var(--accent)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'18px',fontFamily:'var(--font-display)',flex:'none'}},(this.state.user||'ว')[0]),
+      h('div',{},
+        h('div',{style:{fontSize:'12px',opacity:.8}},this.t('greet')),
+        h('div',{style:{fontWeight:600,fontSize:'17px'}},this.state.user||'วิรัช ก.')),
+      h('div',{style:{flex:1,maxWidth:'360px'}},
+        h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'13px',marginBottom:'5px'}},
+          h('span',{style:{fontFamily:'var(--font-display)',fontWeight:600}},this.t('route')),
+          h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600}},done+' / '+stops.length)),
+        h('div',{style:{height:'8px',borderRadius:'999px',background:'rgba(255,255,255,.2)',overflow:'hidden'}},
+          h('div',{style:{height:'100%',width:(done/stops.length*100)+'%',background:'var(--accent)',borderRadius:'999px',transition:'width .3s'}}))),
+      h('div',{style:{flex:1}}),
+      h('span',{style:{display:'inline-flex',alignItems:'center',gap:'6px',background:'rgba(255,255,255,.14)',padding:'8px 12px',borderRadius:'10px',fontSize:'13px',fontWeight:600,fontFamily:ff}},this.ico('wifi-off',16,'#F3C9C5'),this.t('offline')),
+      showSummaryBtn?h('button',{onClick:()=>this.setState({screen:'summary'}),style:{display:'inline-flex',alignItems:'center',gap:'7px',background:'rgba(255,255,255,.14)',border:'none',padding:'9px 14px',borderRadius:'10px',cursor:'pointer',color:'#fff',fontFamily:ff,fontWeight:600,fontSize:'13px'}},this.ico('bar-chart',17),this.t('summary'))
+        :h('button',{onClick:()=>this.setState({screen:'main'}),style:{display:'inline-flex',alignItems:'center',gap:'7px',background:'rgba(255,255,255,.14)',border:'none',padding:'9px 14px',borderRadius:'10px',cursor:'pointer',color:'#fff',fontFamily:ff,fontWeight:600,fontSize:'13px'}},this.ico('arrow-left',17),this.t('route')),
+      this.langBtn());
+  }
+
+  chipMini(kind){
+    const m={ wait:{l:this.t('pending'),i:'clock',s:'var(--surface-2)',f:'var(--ink-3)'}, cash:{l:this.t('cashDay'),i:'banknote',s:'var(--cash-soft)',f:'var(--cash)'}, credit:{l:this.t('creditDay'),i:'notebook-pen',s:'var(--credit-soft)',f:'var(--credit)'}, failed:{l:this.t('failed'),i:'alert-triangle',s:'var(--danger-soft)',f:'var(--danger)'} }[kind];
+    return React.createElement('span',{style:{display:'inline-flex',alignItems:'center',gap:'5px',fontWeight:600,fontSize:'12px',padding:'4px 10px',borderRadius:'999px',background:m.s,color:m.f,whiteSpace:'nowrap',fontFamily:this.ff()}},this.ico(m.i,13),m.l);
+  }
+
+  // ===== MAIN two-pane =====
+  scMain(){
+    const h=React.createElement; const ff=this.ff();
+    const stops=this.state.stops;
+    return h('div',{style:{position:'absolute',inset:0,display:'flex',flexDirection:'column',fontFamily:ff}},
+      this.topBar(true),
+      h('div',{style:{flex:1,display:'flex',minHeight:0}},
+        // LEFT list
+        h('div',{className:'tabscroll',style:{width:'392px',flex:'none',borderRight:'1px solid var(--line)',overflowY:'auto',padding:'16px',background:'var(--surface-2)'}},
+          stops.map((s,i)=>{ const isDone=s.status==='done'; const isFail=s.status==='failed'; const resolved=isDone||isFail; const sel=this.state.cur===i;
+            return h('div',{key:i,style:{display:'flex',gap:'12px'}},
+              h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center'}},
+                h('span',{style:{width:'28px',height:'28px',borderRadius:'50%',flex:'none',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'12px',background:isFail?'var(--danger)':isDone?'var(--cash)':'var(--primary)',color:'#fff'}},isFail?this.ico('x-circle',16):isDone?this.ico('check',16):(i+1)),
+                i<stops.length-1?h('span',{style:{width:'2px',flex:1,background:'var(--line-strong)',minHeight:'14px'}}):null),
+              h('button',{onClick:()=>this.setState({cur:i}),style:{flex:1,marginBottom:'12px',textAlign:'left',cursor:'pointer',background:sel?'var(--surface)':'var(--surface)',border:'2px solid '+(sel?'var(--primary)':'var(--line)'),borderRadius:'14px',padding:'12px 13px',boxShadow:sel?'var(--sh-sm)':'none',fontFamily:ff,opacity:resolved?.78:1}},
+                h('div',{style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'8px'}},
+                  h('div',{style:{fontWeight:600,fontSize:'15px',color:'var(--ink)'}},s.c),
+                  isFail?this.chipMini('failed'):isDone?this.chipMini(s.paid):this.chipMini('wait')),
+                h('div',{style:{fontSize:'12px',color:'var(--ink-3)',marginTop:'2px'}},s.addr),
+                h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:'8px'}},
+                  h('span',{style:{fontSize:'12.5px',color:'var(--ink-2)'}},s.unit+' '+s.qty),
+                  h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'15px'}},'฿'+s.amt.toLocaleString()))));
+          })),
+        // RIGHT detail
+        h('div',{className:'tabscroll',style:{flex:1,overflowY:'auto',padding:'24px 28px'}}, this.detailPane())
+      ),
+      this.state.sheet?this.cashModal():null,
+      this.state.creditModal?this.creditModalEl():null,
+      this.state.failModal?this.failModalEl():null
+    );
+  }
+
+  detailPane(){
+    const h=React.createElement; const ff=this.ff();
+    const s=this.state.stops[this.state.cur];
+    const ready=s.photo&&s.gps;
+    const isDone=s.status==='done';
+    const isFail=s.status==='failed';
+    return h('div',{style:{maxWidth:'620px',margin:'0 auto',display:'flex',flexDirection:'column',gap:'18px'}},
+      h('div',{style:{display:'flex',alignItems:'center',gap:'10px',color:'var(--ink-3)',fontSize:'13px',fontWeight:600}},
+        h('span',{style:{fontFamily:'var(--font-mono)'}},'จุดที่ '+(this.state.cur+1)), '· '+this.t('detail')),
+      // order card
+      h('div',{style:{background:'var(--surface)',border:'1px solid var(--line)',borderRadius:'16px',padding:'20px',boxShadow:'var(--sh-sm)'}},
+        h('div',{style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px'}},
+          h('div',{},
+            h('div',{style:{fontFamily:'var(--font-display)',fontWeight:700,fontSize:'22px'}},s.c),
+            h('div',{style:{fontSize:'14px',color:'var(--ink-3)',marginTop:'3px'}},s.addr)),
+          isFail?this.chipMini('failed'):isDone?this.chipMini(s.paid):null),
+        h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:'16px',paddingTop:'16px',borderTop:'1px solid var(--line)'}},
+          h('span',{style:{fontSize:'16px',color:'var(--ink-2)'}},s.unit+' × '+s.qty),
+          h('span',{style:{fontFamily:'var(--font-mono)',fontSize:'14px',color:'var(--ink-3)'}},'฿'+s.price+'/'+this.t('unit'))),
+        h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:'12px'}},
+          h('span',{style:{fontWeight:600,fontSize:'17px'}},this.t('total')),
+          h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'30px',color:'var(--primary)'}},'฿'+s.amt.toLocaleString()))),
+      isDone
+        ? h('div',{style:{display:'flex',alignItems:'center',gap:'12px',background:'var(--cash-soft)',border:'1px solid #Bfe3cc',borderRadius:'16px',padding:'20px',color:'var(--cash)'}},
+            this.ico('circle-check',28),h('div',{style:{fontWeight:700,fontSize:'18px'}},this.t('taken')))
+      : isFail
+        ? h('div',{style:{display:'flex',alignItems:'flex-start',gap:'12px',background:'var(--danger-soft)',border:'1px solid #E8C9C5',borderRadius:'16px',padding:'20px',color:'var(--danger)'}},
+            this.ico('alert-triangle',26),h('div',{},h('div',{style:{fontWeight:700,fontSize:'18px'}},this.t('failed')),h('div',{style:{fontSize:'14px',marginTop:'3px',color:'var(--ink-2)'}},this.t('reason')+': '+s.failReason)))
+        : h(React.Fragment,{},
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px'}},
+              this.evidenceBox('photo','camera',this.t('photo'),s.photo),
+              this.evidenceBox('gps','map-pin',this.t('gps'),s.gps)),
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px',marginTop:'4px'}},
+              h('button',{disabled:!ready,onClick:()=>ready&&this.openCash(),style:{minHeight:'62px',borderRadius:'15px',border:'none',cursor:ready?'pointer':'not-allowed',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',fontFamily:ff,fontWeight:700,fontSize:'17px',background:ready?'var(--cash)':'var(--surface-2)',color:ready?'#fff':'var(--ink-3)'}},this.ico('banknote',22),this.t('cash')),
+              s.allow
+                ? h('button',{disabled:!ready,onClick:()=>ready&&this.payCredit(),style:{minHeight:'62px',borderRadius:'15px',cursor:ready?'pointer':'not-allowed',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',fontFamily:ff,fontWeight:700,fontSize:'17px',background:'transparent',border:'2px solid '+(ready?'var(--credit)':'var(--line-strong)'),color:ready?'var(--credit)':'var(--ink-3)'}},this.ico('notebook-pen',22),this.t('credit'))
+                : h('button',{disabled:true,style:{minHeight:'62px',borderRadius:'15px',cursor:'not-allowed',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'3px',fontFamily:ff,fontWeight:600,fontSize:'14px',background:'var(--surface-2)',border:'2px solid var(--line)',color:'var(--ink-3)'}},h('span',{style:{display:'flex',alignItems:'center',gap:'7px'}},this.ico('lock',18),this.t('creditLocked')))),
+            !s.allow?h('button',{onClick:()=>this.setState({creditModal:true}),style:{background:'none',border:'none',cursor:'pointer',color:'var(--credit)',fontWeight:600,fontSize:'14px',fontFamily:ff,textDecoration:'underline',padding:'4px'}},this.t('reqCredit')):null,
+            !ready?h('div',{style:{textAlign:'center',fontSize:'13px',color:'var(--ink-3)'}},'* '+this.t('photo')+' + '+this.t('gps')+' ก่อนจึงจะจ่ายเงินได้'):null,
+            h('div',{style:{display:'flex',alignItems:'center',gap:'12px',margin:'4px 0'}},h('span',{style:{flex:1,height:'1px',background:'var(--line)'}}),h('span',{style:{fontSize:'12.5px',color:'var(--ink-3)'}},'หรือ'),h('span',{style:{flex:1,height:'1px',background:'var(--line)'}})),
+            h('button',{onClick:()=>this.openFail(),style:{minHeight:'54px',borderRadius:'15px',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',fontFamily:ff,fontWeight:600,fontSize:'16px',background:'transparent',border:'1.5px solid var(--danger)',color:'var(--danger)'}},this.ico('alert-triangle',20),this.t('failBtn')))
+    );
+  }
+  evidenceBox(key,icon,label,done){
+    const h=React.createElement;
+    return h('button',{onClick:()=>this.toggleEvidence(key),style:{cursor:'pointer',background:done?'var(--cash-soft)':'var(--surface)',border:'2px '+(done?'solid var(--cash)':'dashed var(--line-strong)'),borderRadius:'16px',padding:'22px 10px',display:'flex',flexDirection:'column',alignItems:'center',gap:'9px',fontFamily:this.ff(),minHeight:'118px',justifyContent:'center',position:'relative'}},
+      done?h('span',{style:{position:'absolute',top:'10px',right:'10px',color:'var(--cash)'}},this.ico('circle-check',22)):null,
+      this.ico(icon,34,done?'var(--cash)':'var(--ink-3)'),
+      h('span',{style:{fontWeight:600,fontSize:'15px',color:done?'var(--cash)':'var(--ink-2)'}},done?this.t('taken'):label));
+  }
+  toggleEvidence(key){ this.setState(s=>{ const stops=s.stops.slice(); stops[s.cur]=Object.assign({},stops[s.cur],{[key]:!stops[s.cur][key]}); return {stops}; }); }
+  openCash(){ const s=this.state.stops[this.state.cur]; this.setState({sheet:true,cashAmt:s.amt}); }
+  payCredit(){ this.setState(s=>{ const stops=s.stops.slice(); stops[s.cur]=Object.assign({},stops[s.cur],{status:'done',paid:'credit'}); return {stops}; }); this.flash(this.t('taken')); this.advance(); }
+  openFail(){ this.setState({failModal:true,failReason:null,failPhoto:false}); }
+  confirmFail(){
+    const reason=this.state.failReason;
+    this.setState(s=>{ const stops=s.stops.slice(); stops[s.cur]=Object.assign({},stops[s.cur],{status:'failed',failReason:reason}); return {stops,failModal:false}; });
+    this.flash(this.t('failed')); this.advance();
+  }
+  failModalEl(){
+    const h=React.createElement; const ff=this.ff();
+    const reasons=this.t('reasons');
+    const can=this.state.failReason!==null && this.state.failPhoto;
+    return h('div',{style:{position:'absolute',inset:0,zIndex:50,display:'flex',alignItems:'center',justifyContent:'center'}},
+      h('div',{onClick:()=>this.setState({failModal:false}),style:{position:'absolute',inset:0,background:'rgba(26,15,10,.5)'}}),
+      h('div',{style:{position:'relative',width:'480px',maxHeight:'92%',overflowY:'auto',background:'var(--surface)',borderRadius:'22px',padding:'24px',fontFamily:ff,boxShadow:'var(--sh-lg)'}},
+        h('div',{style:{display:'flex',alignItems:'center',gap:'12px',marginBottom:'18px'}},
+          h('span',{style:{width:'44px',height:'44px',borderRadius:'12px',background:'var(--danger-soft)',color:'var(--danger)',display:'flex',alignItems:'center',justifyContent:'center'}},this.ico('alert-triangle',24)),
+          h('div',{style:{flex:1}},
+            h('div',{style:{fontFamily:'var(--font-display)',fontWeight:700,fontSize:'18px'}},this.t('failTitle')),
+            h('div',{style:{fontSize:'13px',color:'var(--ink-3)'}},this.state.stops[this.state.cur].c)),
+          h('button',{onClick:()=>this.setState({failModal:false}),style:{background:'var(--surface-2)',border:'none',borderRadius:'10px',width:'36px',height:'36px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'var(--ink-2)'}},this.ico('x',19))),
+        h('div',{style:{fontSize:'14px',fontWeight:600,color:'var(--ink-2)',marginBottom:'10px'}},this.t('selectReason')),
+        h('div',{style:{display:'flex',flexDirection:'column',gap:'8px'}},
+          reasons.map((r,i)=>{ const on=this.state.failReason===r; return h('button',{key:i,onClick:()=>this.setState({failReason:r}),style:{display:'flex',alignItems:'center',gap:'12px',padding:'13px 14px',borderRadius:'13px',cursor:'pointer',fontFamily:ff,fontSize:'15px',textAlign:'left',background:on?'var(--danger-soft)':'var(--surface)',border:'1.5px solid '+(on?'var(--danger)':'var(--line-strong)'),color:on?'var(--danger)':'var(--ink)',fontWeight:on?600:400}},
+            h('span',{style:{width:'20px',height:'20px',borderRadius:'50%',flex:'none',border:'2px solid '+(on?'var(--danger)':'var(--line-strong)'),display:'flex',alignItems:'center',justifyContent:'center'}}, on?h('span',{style:{width:'10px',height:'10px',borderRadius:'50%',background:'var(--danger)'}}):null),
+            h('span',{style:{flex:1}},r)); })),
+        h('button',{onClick:()=>this.setState(st=>({failPhoto:!st.failPhoto})),style:{width:'100%',marginTop:'14px',cursor:'pointer',background:this.state.failPhoto?'var(--cash-soft)':'var(--surface)',border:'2px '+(this.state.failPhoto?'solid var(--cash)':'dashed var(--line-strong)'),borderRadius:'14px',padding:'16px',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',fontFamily:ff,fontWeight:600,fontSize:'15px',color:this.state.failPhoto?'var(--cash)':'var(--ink-2)'}},
+          this.ico(this.state.failPhoto?'circle-check':'camera',22), this.state.failPhoto?this.t('taken'):this.t('failPhoto')),
+        h('button',{disabled:!can,onClick:()=>can&&this.confirmFail(),style:{width:'100%',marginTop:'18px',minHeight:'56px',borderRadius:'15px',border:'none',cursor:can?'pointer':'not-allowed',background:can?'var(--danger)':'var(--surface-2)',color:can?'#fff':'var(--ink-3)',fontFamily:ff,fontWeight:700,fontSize:'17px',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px'}},
+          this.ico('alert-triangle',22),this.t('failConfirm')))
+    );
+  }
+  advance(){ setTimeout(()=>{ const next=this.state.stops.findIndex(s=>s.status!=='done'); if(next>=0) this.setState({cur:next}); },800); }
+
+  // CASH modal (centered for tablet)
+  cashModal(){
+    const h=React.createElement; const ff=this.ff(); const quick=[500,1000,2000];
+    return h('div',{style:{position:'absolute',inset:0,zIndex:50,display:'flex',alignItems:'center',justifyContent:'center'}},
+      h('div',{onClick:()=>this.setState({sheet:false}),style:{position:'absolute',inset:0,background:'rgba(26,15,10,.5)'}}),
+      h('div',{style:{position:'relative',width:'440px',background:'var(--surface)',borderRadius:'22px',padding:'24px',fontFamily:ff,boxShadow:'var(--sh-lg)'}},
+        h('div',{style:{display:'flex',alignItems:'center',gap:'12px',marginBottom:'20px'}},
+          h('span',{style:{width:'44px',height:'44px',borderRadius:'12px',background:'var(--cash-soft)',color:'var(--cash)',display:'flex',alignItems:'center',justifyContent:'center'}},this.ico('banknote',24)),
+          h('div',{style:{flex:1}},
+            h('div',{style:{fontFamily:'var(--font-display)',fontWeight:700,fontSize:'18px'}},this.t('cash')),
+            h('div',{style:{fontSize:'13px',color:'var(--ink-3)'}},this.state.stops[this.state.cur].c)),
+          h('button',{onClick:()=>this.setState({sheet:false}),style:{background:'var(--surface-2)',border:'none',borderRadius:'10px',width:'36px',height:'36px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'var(--ink-2)'}},this.ico('x',19))),
+        h('div',{style:{fontSize:'13px',color:'var(--ink-2)',fontWeight:500}},this.t('amount')),
+        h('div',{style:{display:'flex',alignItems:'center',gap:'8px',border:'2px solid var(--line-strong)',borderRadius:'14px',padding:'4px 16px',marginTop:'7px'}},
+          h('span',{style:{fontFamily:'var(--font-mono)',fontSize:'24px',color:'var(--ink-3)'}},'฿'),
+          h('input',{type:'text',value:this.state.cashAmt.toLocaleString(),onChange:e=>this.setState({cashAmt:parseInt(e.target.value.replace(/[^0-9]/g,''))||0}),style:{flex:1,border:'none',outline:'none',fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'30px',padding:'10px 0',background:'transparent',color:'var(--ink)'}})),
+        h('div',{style:{display:'flex',gap:'10px',marginTop:'14px'}},
+          quick.map((q,i)=>h('button',{key:i,onClick:()=>this.setState({cashAmt:q}),style:{flex:1,padding:'12px',borderRadius:'12px',border:'1.5px solid var(--line-strong)',background:'var(--surface-2)',cursor:'pointer',fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'15px',color:'var(--ink-2)'}},'฿'+q.toLocaleString()))),
+        h('button',{onClick:()=>this.confirmCash(),style:{width:'100%',marginTop:'20px',minHeight:'58px',borderRadius:'15px',border:'none',background:'var(--cash)',color:'#fff',fontFamily:ff,fontWeight:700,fontSize:'17px',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px'}},this.ico('circle-check',22),this.t('confirm')))
+    );
+  }
+  confirmCash(){ this.setState(s=>{ const stops=s.stops.slice(); stops[s.cur]=Object.assign({},stops[s.cur],{status:'done',paid:'cash'}); return {stops,sheet:false}; }); this.flash(this.t('taken')); this.advance(); }
+
+  // CREDIT request modal
+  creditModalEl(){
+    const h=React.createElement; const ff=this.ff(); const s=this.state.stops[this.state.cur];
+    return h('div',{style:{position:'absolute',inset:0,zIndex:50,display:'flex',alignItems:'center',justifyContent:'center'}},
+      h('div',{onClick:()=>this.setState({creditModal:false}),style:{position:'absolute',inset:0,background:'rgba(26,15,10,.5)'}}),
+      h('div',{style:{position:'relative',width:'480px',background:'var(--surface)',borderRadius:'22px',padding:'24px',fontFamily:ff,boxShadow:'var(--sh-lg)'}},
+        h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'18px'}},
+          h('div',{style:{fontFamily:'var(--font-display)',fontWeight:700,fontSize:'18px',color:'var(--credit)'}},this.t('reqCredit')),
+          h('button',{onClick:()=>this.setState({creditModal:false}),style:{background:'var(--surface-2)',border:'none',borderRadius:'10px',width:'36px',height:'36px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'var(--ink-2)'}},this.ico('x',19))),
+        h('div',{style:{display:'flex',flexDirection:'column',gap:'14px'}},
+          this.formField(this.t('custName'),s.c,true,false),
+          this.formField(this.t('limit'),'฿ 3,000',false,true),
+          h('div',{},
+            h('label',{style:{fontSize:'14px',fontWeight:500,color:'var(--ink-2)'}},this.t('reason')),
+            h('textarea',{rows:3,placeholder:'ลูกค้าประจำ สั่งทุกวัน…',style:{width:'100%',marginTop:'6px',fontFamily:ff,fontSize:'15px',padding:'12px 14px',border:'1.5px solid var(--line-strong)',borderRadius:'13px',background:'var(--surface)',color:'var(--ink)',resize:'none'}})),
+          h('div',{style:{display:'flex',alignItems:'center',gap:'10px',background:'var(--pending-soft)',borderRadius:'12px',padding:'12px 14px',color:'var(--pending)'}},this.ico('clock',19),h('span',{style:{fontSize:'13.5px',fontWeight:500}},this.t('waitApprove'))),
+          h('button',{onClick:()=>{this.setState({creditModal:false});this.flash(this.t('sent'));},style:{minHeight:'56px',borderRadius:'15px',border:'none',background:'var(--accent)',color:'#fff',fontFamily:ff,fontWeight:700,fontSize:'17px',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px'}},this.ico('upload-cloud',22),this.t('sendReq'))))
+    );
+  }
+  formField(label,val,ro,mono){
+    const h=React.createElement;
+    return h('div',{},
+      h('label',{style:{fontSize:'14px',fontWeight:500,color:'var(--ink-2)'}},label),
+      h('input',{defaultValue:val,readOnly:ro,style:{width:'100%',marginTop:'6px',fontFamily:mono?'var(--font-mono)':this.ff(),fontSize:'16px',fontWeight:mono?600:400,padding:'12px 14px',border:'1.5px solid var(--line-strong)',borderRadius:'13px',background:ro?'var(--surface-2)':'var(--surface)',color:'var(--ink)'}}));
+  }
+
+  // ===== SUMMARY =====
+  scSummary(){
+    const h=React.createElement; const ff=this.ff();
+    const stops=this.state.stops;
+    const cash=stops.filter(s=>s.paid==='cash').reduce((a,s)=>a+s.amt,0);
+    const credit=stops.filter(s=>s.paid==='credit').reduce((a,s)=>a+s.amt,0);
+    const done=stops.filter(s=>s.status==='done').length;
+    const failed=stops.filter(s=>s.status==='failed').length;
+    const stats=[
+      {l:this.t('cashDay'),v:'฿'+cash.toLocaleString(),i:'banknote',c:'var(--cash)',s:'var(--cash-soft)'},
+      {l:this.t('creditDay'),v:'฿'+credit.toLocaleString(),i:'notebook-pen',c:'var(--credit)',s:'var(--credit-soft)'},
+      {l:this.t('sent'),v:done+' / '+stops.length,i:'circle-check',c:'var(--pending)',s:'var(--pending-soft)'},
+      {l:this.t('failed'),v:String(failed),i:'alert-triangle',c:'var(--danger)',s:'var(--danger-soft)'},
+    ];
+    return h('div',{style:{position:'absolute',inset:0,display:'flex',flexDirection:'column',fontFamily:ff}},
+      this.topBar(false),
+      h('div',{className:'tabscroll',style:{flex:1,overflowY:'auto',padding:'28px',display:'flex',justifyContent:'center'}},
+        h('div',{style:{width:'720px',maxWidth:'100%',display:'flex',flexDirection:'column',gap:'20px'}},
+          h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:'14px'}},
+            stats.map((st,i)=>h('div',{key:i,style:{background:'var(--surface)',border:'1px solid var(--line)',borderRadius:'16px',padding:'18px',boxShadow:'var(--sh-sm)'}},
+              h('span',{style:{width:'40px',height:'40px',borderRadius:'11px',background:st.s,color:st.c,display:'flex',alignItems:'center',justifyContent:'center'}},this.ico(st.i,21)),
+              h('div',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'26px',marginTop:'12px'}},st.v),
+              h('div',{style:{fontSize:'13px',color:'var(--ink-3)',marginTop:'2px'}},st.l)))),
+          h('div',{style:{background:'var(--primary)',color:'#fff',borderRadius:'20px',padding:'24px',display:'flex',alignItems:'center',gap:'18px'}},
+            h('span',{style:{width:'54px',height:'54px',borderRadius:'14px',background:'rgba(255,255,255,.16)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}},this.ico('upload-cloud',30)),
+            h('div',{style:{flex:1}},
+              h('div',{style:{fontWeight:700,fontSize:'18px',fontFamily:'var(--font-display)'}},this.t('sync')),
+              h('div',{style:{opacity:.85,fontSize:'14px',marginTop:'2px'}},this.t('pendingSync')+' '+(done+1)+(this.state.lang==='th'?' รายการ':''))),
+            h('button',{onClick:()=>this.flash(this.t('sent')),style:{minHeight:'52px',padding:'0 26px',borderRadius:'13px',border:'none',background:'var(--accent)',color:'#fff',fontFamily:ff,fontWeight:700,fontSize:'16px',cursor:'pointer',display:'flex',alignItems:'center',gap:'10px',flex:'none'}},this.ico('upload-cloud',20),this.t('sync')))))
+    );
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#9E2B25; --primary-2:#7C1F1B; --primary-soft:#C0463C;
+    --accent:#C9A227; --accent-2:#A8851C;
+    --cash:#1E7A4D; --cash-soft:#E3F1E8;
+    --credit:#C0821B; --credit-soft:#FBEFD6;
+    --pending:#2D6E8E; --pending-soft:#E2EFF4;
+    --danger:#B23A3A; --danger-soft:#F8E5E3;
+    --bg:#FBF6EE; --surface:#FFFFFF; --surface-2:#F6EEE0;
+    --ink:#2A1712; --ink-2:#6B4A3A; --ink-3:#98796A;
+    --line:#E8DCC8; --line-strong:#D8C6A8;
+    --sh-sm:0 1px 2px rgba(120,60,20,.06), 0 1px 3px rgba(120,60,20,.09);
+    --sh-lg:0 6px 24px rgba(120,60,20,.12), 0 2px 8px rgba(120,60,20,.07);
+    --font-display:"Bai Jamjuree",system-ui,sans-serif;
+    --font-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+    --font-mm:"Noto Sans Myanmar","IBM Plex Sans Thai",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0}
+  svg.lucide{width:1em;height:1em;stroke-width:1.75;display:block;flex:none}
+</style>
+</helmet>
+<div style="min-height:100vh;background:var(--bg);font-family:var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased">
+  <header style="background:var(--primary);color:#fff;padding:28px 48px;display:flex;align-items:center;gap:16px">
+    <div style="width:46px;height:46px;border-radius:13px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff"><i data-lucide="snowflake"></i></div>
+    <div style="flex:1">
+      <div style="font-family:var(--font-display);font-weight:700;font-size:22px;line-height:1.2">ระบบส่งน้ำแข็ง · Design System</div>
+      <div style="font-size:13px;color:#F3D9A0;opacity:.9;margin-top:2px">Style guide · แดง-ทอง มงคล · Lucide icons · TH / မြန်မာ</div>
+    </div>
+    <nav style="display:flex;gap:8px;font-size:13px">
+      <a href="IceHostUI.dc.html" style="display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:500"><span style="font-size:17px"><i data-lucide="server"></i></span>Host UI</a>
+      <a href="IceClientUI.dc.html" style="display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600"><span style="font-size:17px"><i data-lucide="truck"></i></span>Client UI</a>
+    </nav>
+  </header>
+
+  <main style="max-width:1080px;margin:0 auto;padding:40px 48px 80px;display:flex;flex-direction:column;gap:40px">
+
+    <section>
+      <div style="font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px">01 · Color tokens</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px">
+        <sc-for list="{{ swatches }}" as="sw" hint-placeholder-count="12">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--sh-sm)">
+            <div style="height:64px;background:{{ sw.hex }}"></div>
+            <div style="padding:10px 12px">
+              <div style="font-weight:600;font-size:13px">{{ sw.name }}</div>
+              <div style="font-family:var(--font-mono);font-size:12px;color:var(--ink-3);margin-top:2px">{{ sw.hex }}</div>
+              <div style="font-size:11px;color:var(--ink-3);margin-top:3px">{{ sw.use }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <div style="font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px">02 · Typography</div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:28px 30px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px">
+          <div style="width:140px;font-size:12px;color:var(--ink-3)">Bai Jamjuree · 700<br>Display / หัวข้อ</div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:36px;line-height:1.15">ส่งน้ำแข็งวันนี้ 28 จุด</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px">
+          <div style="width:140px;font-size:12px;color:var(--ink-3)">IBM Plex Sans Thai<br>Body / UI · 400–600</div>
+          <div style="font-size:16px;line-height:1.6">ร้านน้ำแข็งทิพย์ · ลูกค้าประจำ เก็บเงินสดหน้างาน บันทึกหลักฐานการส่งด้วยรูปและพิกัด</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px">
+          <div style="width:140px;font-size:12px;color:var(--ink-3)">Noto Sans Myanmar<br>ภาษาเมียนมา</div>
+          <div style="font-family:var(--font-mm);font-size:18px;line-height:1.6">ဒီနေ့ ရေခဲ ပို့ဆောင်ရန် ၂၈ နေရာ · ငွေသား ကောက်ခံပါ</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:18px">
+          <div style="width:140px;font-size:12px;color:var(--ink-3)">IBM Plex Mono · tabular<br>ตัวเลข / เงิน</div>
+          <div style="font-family:var(--font-mono);font-weight:600;font-size:28px;font-variant-numeric:tabular-nums">฿ 12,480.00</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div style="font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px">03 · Buttons · ทุก state</div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:28px 30px;box-shadow:var(--sh-sm);display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+        <button style="display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:600;font-size:15px;color:#fff;background:var(--accent);border:none;padding:13px 22px;border-radius:12px;cursor:pointer;box-shadow:var(--sh-sm)" style-hover="background:var(--accent-2)"><span style="font-size:19px"><i data-lucide="banknote"></i></span>ปุ่มหลัก (Primary)</button>
+        <button style="display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:600;font-size:15px;color:var(--primary);background:transparent;border:1.5px solid var(--primary);padding:12px 21px;border-radius:12px;cursor:pointer" style-hover="background:var(--surface-2)">Secondary</button>
+        <button style="display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:600;font-size:15px;color:var(--primary);background:transparent;border:none;padding:13px 18px;border-radius:12px;cursor:pointer" style-hover="background:var(--surface-2)">Ghost</button>
+        <button style="display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:600;font-size:15px;color:#fff;background:var(--danger);border:none;padding:13px 22px;border-radius:12px;cursor:pointer" style-hover="filter:brightness(.94)"><span style="font-size:19px"><i data-lucide="x"></i></span>Danger</button>
+        <button disabled style="display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:600;font-size:15px;color:var(--ink-3);background:var(--surface-2);border:1.5px solid var(--line);padding:12px 21px;border-radius:12px;cursor:not-allowed;opacity:.7">Disabled</button>
+      </div>
+    </section>
+
+    <section>
+      <div style="font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px">04 · Status chips · ไอคอน + ข้อความ เสมอ</div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:28px 30px;box-shadow:var(--sh-sm);display:flex;flex-wrap:wrap;gap:12px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5">
+          <span style="display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;padding:7px 13px;border-radius:999px;background:{{ c.soft }};color:{{ c.fg }}"><span style="font-size:16px"><i data-lucide="{{ c.icon }}"></i></span>{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <div style="font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px">05 · Components</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:var(--sh-sm)">
+          <div style="font-weight:600;font-size:13px;color:var(--ink-3);margin-bottom:14px">Input / Select</div>
+          <label style="font-size:13px;font-weight:500;color:var(--ink-2)">ชื่อลูกค้า</label>
+          <input value="ร้านน้ำแข็งทิพย์" style="width:100%;margin-top:6px;font-family:var(--font-body);font-size:15px;padding:12px 14px;border:1.5px solid var(--line-strong);border-radius:11px;background:var(--surface);color:var(--ink)" style-focus="outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--pending-soft)">
+          <label style="font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-top:14px">วงเงินเครดิต</label>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px;border:1.5px solid var(--line-strong);border-radius:11px;padding:0 14px;background:var(--surface)">
+            <span style="color:var(--ink-3);font-family:var(--font-mono)">฿</span>
+            <input value="5,000" style="flex:1;border:none;outline:none;font-family:var(--font-mono);font-size:15px;padding:12px 0;background:transparent;color:var(--ink)">
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:var(--sh-sm)">
+          <div style="font-weight:600;font-size:13px;color:var(--ink-3);margin-bottom:14px">Toggle / Switch</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
+            <span style="font-size:15px">อนุญาตให้ลงเครดิต</span>
+            <span style="width:46px;height:26px;border-radius:999px;background:var(--cash);position:relative;flex:none"><span style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--sh-sm)"></span></span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0">
+            <span style="font-size:15px;color:var(--ink-3)">ปิดเครดิตชั่วคราว</span>
+            <span style="width:46px;height:26px;border-radius:999px;background:var(--line-strong);position:relative;flex:none"><span style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--sh-sm)"></span></span>
+          </div>
+          <div style="font-weight:600;font-size:13px;color:var(--ink-3);margin:18px 0 10px">Toast</div>
+          <div style="display:flex;align-items:center;gap:10px;background:var(--cash-soft);border:1px solid #Bfe3cc;border-radius:12px;padding:12px 14px;color:var(--cash)">
+            <span style="font-size:18px"><i data-lucide="circle-check"></i></span>
+            <span style="font-size:14px;font-weight:500">บันทึกการส่งเรียบร้อย · รอ sync 1 รายการ</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div style="font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px">06 · Iconography · Lucide · stroke 1.75 · ห้าม emoji</div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:26px 24px;box-shadow:var(--sh-sm);display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px">
+        <sc-for list="{{ icons }}" as="ic" hint-placeholder-count="20">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px;border-radius:11px;color:var(--primary)" style-hover="background:var(--surface-2)">
+            <span style="font-size:24px"><i data-lucide="{{ ic }}"></i></span>
+            <span style="font-size:11px;color:var(--ink-3);font-family:var(--font-mono)">{{ ic }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      swatches: [
+        {name:'primary', hex:'#9E2B25', use:'แดงจีน · แบรนด์หลัก'},
+        {name:'primary-2', hex:'#7C1F1B', use:'hover / active'},
+        {name:'primary-soft', hex:'#C0463C', use:'accent บนพื้นเข้ม'},
+        {name:'accent', hex:'#C9A227', use:'ทอง · CTA หลัก'},
+        {name:'accent-2', hex:'#A8851C', use:'ทอง hover'},
+        {name:'cash', hex:'#1E7A4D', use:'หยก · เงินสด/招财'},
+        {name:'credit', hex:'#C0821B', use:'เครดิต / รออนุมัติ'},
+        {name:'pending', hex:'#2D6E8E', use:'สถานะรอ / info'},
+        {name:'danger', hex:'#B23A3A', use:'ลบ / หนี้เกิน'},
+        {name:'bg', hex:'#FBF6EE', use:'ครีม · พื้นหลัง'},
+        {name:'surface', hex:'#FFFFFF', use:'การ์ด'},
+        {name:'ink', hex:'#2A1712', use:'ตัวอักษรหลัก'},
+        {name:'ink-2', hex:'#6B4A3A', use:'ตัวอักษรรอง'},
+        {name:'line', hex:'#E8DCC8', use:'เส้นขอบ'},
+      ],
+      chips: [
+        {label:'เงินสด', icon:'banknote', soft:'#E3F1E8', fg:'#1E7A4D'},
+        {label:'เครดิต', icon:'notebook-pen', soft:'#FBEFD6', fg:'#C0821B'},
+        {label:'รออนุมัติ', icon:'clock', soft:'#E2EFF4', fg:'#2D6E8E'},
+        {label:'ส่งแล้ว', icon:'circle-check', soft:'#E3F1E8', fg:'#1E7A4D'},
+        {label:'หนี้เกินกำหนด', icon:'alert-triangle', soft:'#F8E5E3', fg:'#B23A3A'},
+      ],
+      icons: ['snowflake','truck','map','map-pin','clipboard-list','camera','banknote','notebook-pen','lock','circle-check','package','calculator','users','bar-chart-3','pie-chart','upload-cloud','refresh-cw','wifi','wifi-off','server','satellite','languages','chevron-right','arrow-left','plus','x','alert-triangle','clock','layout-dashboard'],
+    };
+  }
+  _icons(){ if(window.lucide) window.lucide.createIcons(); }
+  componentDidMount(){ this._icons(); }
+  componentDidUpdate(){ this._icons(); }
+}
+</script>
+</body>
+</html>

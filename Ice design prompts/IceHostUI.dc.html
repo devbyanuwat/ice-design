@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#9E2B25; --primary-2:#7C1F1B; --primary-soft:#C0463C;
+    --accent:#C9A227; --accent-2:#A8851C;
+    --cash:#1E7A4D; --cash-soft:#E3F1E8;
+    --credit:#C0821B; --credit-soft:#FBEFD6;
+    --pending:#2D6E8E; --pending-soft:#E2EFF4;
+    --danger:#B23A3A; --danger-soft:#F8E5E3;
+    --bg:#FBF6EE; --surface:#FFFFFF; --surface-2:#F6EEE0;
+    --ink:#2A1712; --ink-2:#6B4A3A; --ink-3:#98796A;
+    --line:#E8DCC8; --line-strong:#D8C6A8;
+    --sh-sm:0 1px 2px rgba(120,60,20,.06), 0 1px 3px rgba(120,60,20,.09);
+    --sh-lg:0 6px 24px rgba(120,60,20,.12), 0 2px 8px rgba(120,60,20,.07);
+    --font-display:"Bai Jamjuree",system-ui,sans-serif;
+    --font-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0}
+  svg.lucide{width:1em;height:1em;stroke-width:1.75;display:block;flex:none}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:6px;border:2px solid var(--bg)}
+</style>
+</helmet>
+<div style="display:flex;min-height:100vh;background:var(--bg);font-family:var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased">
+
+  <aside style="width:248px;flex:none;background:var(--primary);color:#F3D6C8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)">
+      <div style="width:40px;height:40px;border-radius:11px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff"><i data-lucide="snowflake"></i></div>
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:16px;color:#fff;line-height:1.2">ทิพย์น้ำแข็ง</div>
+        <div style="font-size:11.5px;opacity:.75">Host · เครื่องบ้าน</div>
+      </div>
+    </div>
+    <nav style="padding:14px 12px;display:flex;flex-direction:column;gap:3px;flex:1">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+        <button onClick="{{ n.go }}" style="{{ n.style }}">
+          <span style="font-size:21px"><i data-lucide="{{ n.icon }}"></i></span>
+          <span style="flex:1;text-align:left">{{ n.label }}</span>
+          <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="font-family:var(--font-mono);font-weight:600;font-size:12px;background:var(--accent);color:#fff;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:0 6px">{{ n.badge }}</span></sc-if>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="padding:16px 18px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;display:flex;align-items:center;gap:9px;opacity:.9">
+      <span style="font-size:17px;color:#9FE3BC"><i data-lucide="wifi"></i></span>
+      <span>LAN · เชื่อม 3 เครื่อง</span>
+    </div>
+  </aside>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header style="background:var(--surface);border-bottom:1px solid var(--line);padding:18px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5">
+      <div style="flex:1">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:21px;line-height:1.2">{{ pageTitle }}</div>
+        <div style="font-size:13px;color:var(--ink-3);margin-top:2px">วันจันทร์ที่ 29 มิถุนายน 2569</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--cash);background:var(--cash-soft);padding:8px 13px;border-radius:10px">
+        <span style="font-size:16px"><i data-lucide="wifi"></i></span>พนักงานออนไลน์ 3 คน
+      </div>
+      <a href="IceClientUI.dc.html" style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;border:1.5px solid var(--line-strong);padding:8px 14px;border-radius:10px" style-hover="background:var(--surface-2)"><span style="font-size:16px"><i data-lucide="truck"></i></span>แอปพนักงาน</a>
+    </header>
+
+    <main style="padding:28px 32px 56px;flex:1">{{ page }}</main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'overview' };
+
+  go(p){ this.setState({page:p}); }
+
+  navStyle(active){
+    const base = 'display:flex;align-items:center;gap:12px;width:100%;border:none;cursor:pointer;font-family:var(--font-body);font-weight:500;font-size:14.5px;padding:11px 13px;border-radius:11px;';
+    return active
+      ? base + 'background:var(--primary-soft);color:#fff;font-weight:600;'
+      : base + 'background:transparent;color:#F3D6C8;';
+  }
+
+  _icons(){ if(window.lucide) window.lucide.createIcons(); }
+  componentDidMount(){ this._icons(); }
+  componentDidUpdate(){ this._icons(); }
+
+  svg(name){
+    const p = {
+      banknote:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+      'notebook-pen':'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+      clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      'circle-check':'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      'alert-triangle':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+      'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+      package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+      truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+      plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+      'arrow-up-right':'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+      check:'<path d="M20 6 9 17l-5-5"/>',
+      x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      'chevron-right':'<path d="m9 18 6-6-6-6"/>',
+      send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+      users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    }[name] || '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;display:block">'+p+'</svg>';
+  }
+  ico(name, size, color){
+    return React.createElement('span',{style:{fontSize:(size||18)+'px',color:color||'inherit',display:'inline-flex'},dangerouslySetInnerHTML:{__html:this.svg(name)}});
+  }
+
+  chip(kind){
+    const m = {
+      cash:{l:'เงินสด',i:'banknote',s:'var(--cash-soft)',f:'var(--cash)'},
+      credit:{l:'เครดิต',i:'notebook-pen',s:'var(--credit-soft)',f:'var(--credit)'},
+      pending:{l:'รออนุมัติ',i:'clock',s:'var(--pending-soft)',f:'var(--pending)'},
+      done:{l:'ส่งแล้ว',i:'circle-check',s:'var(--cash-soft)',f:'var(--cash)'},
+      over:{l:'เกินกำหนด',i:'alert-triangle',s:'var(--danger-soft)',f:'var(--danger)'},
+      ok:{l:'เปิดเครดิต',i:'circle-check',s:'var(--cash-soft)',f:'var(--cash)'},
+      off:{l:'ปิดเครดิต',i:'lock',s:'var(--surface-2)',f:'var(--ink-3)'},
+    }[kind];
+    return React.createElement('span',{style:{display:'inline-flex',alignItems:'center',gap:'6px',fontWeight:600,fontSize:'12.5px',padding:'5px 11px',borderRadius:'999px',background:m.s,color:m.f,whiteSpace:'nowrap'}},
+      this.ico(m.i,15), m.l);
+  }
+
+  card(children, extra){
+    return React.createElement('div',{style:Object.assign({background:'var(--surface)',border:'1px solid var(--line)',borderRadius:'15px',boxShadow:'var(--sh-sm)'},extra||{})}, children);
+  }
+  sectionTitle(t, right){
+    return React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'14px'}},
+      React.createElement('div',{style:{fontFamily:'var(--font-display)',fontWeight:600,fontSize:'15px'}}, t),
+      right||null);
+  }
+  btn(label, icon, kind){
+    const styles = {
+      primary:{background:'var(--accent)',color:'#fff',border:'none'},
+      outline:{background:'transparent',color:'var(--primary)',border:'1.5px solid var(--line-strong)'},
+      green:{background:'var(--cash)',color:'#fff',border:'none'},
+      danger:{background:'transparent',color:'var(--danger)',border:'1.5px solid var(--danger)'},
+    }[kind||'primary'];
+    return React.createElement('button',{style:Object.assign({display:'inline-flex',alignItems:'center',gap:'8px',fontFamily:'var(--font-body)',fontWeight:600,fontSize:'14px',padding:'10px 16px',borderRadius:'11px',cursor:'pointer'},styles)},
+      icon?this.ico(icon,17):null, label);
+  }
+
+  renderVals() {
+    const titles = {
+      overview:'ภาพรวมวันนี้', route:'จัดเส้นทาง', returns:'งานที่ส่งกลับ',
+      credit:'อนุมัติเครดิต', accounts:'บัญชี', customers:'ลูกค้า'
+    };
+    const items = [
+      {id:'overview', label:'ภาพรวมวันนี้', icon:'layout-dashboard'},
+      {id:'route', label:'จัดเส้นทาง', icon:'map'},
+      {id:'returns', label:'งานที่ส่งกลับ', icon:'package'},
+      {id:'credit', label:'อนุมัติเครดิต', icon:'notebook-pen', badge:'3'},
+      {id:'accounts', label:'บัญชี', icon:'calculator'},
+      {id:'customers', label:'ลูกค้า', icon:'users'},
+    ];
+    const nav = items.map(it => ({
+      ...it,
+      style: this.navStyle(this.state.page===it.id),
+      go: () => this.go(it.id),
+    }));
+    return { nav, pageTitle: titles[this.state.page], page: this.renderPage() };
+  }
+
+  renderPage(){
+    const fns = { overview:'pgOverview', route:'pgRoute', returns:'pgReturns', credit:'pgCredit', accounts:'pgAccounts', customers:'pgCustomers' };
+    return this[fns[this.state.page]]();
+  }
+
+  // ===== OVERVIEW =====
+  pgOverview(){
+    const h = React.createElement;
+    const kpis = [
+      {l:'เงินสดวันนี้', v:'฿14,250', i:'banknote', c:'var(--cash)', s:'var(--cash-soft)', d:'+18% จากเมื่อวาน'},
+      {l:'ยอดเครดิตวันนี้', v:'฿6,800', i:'notebook-pen', c:'var(--credit)', s:'var(--credit-soft)', d:'9 รายการ'},
+      {l:'ส่งสำเร็จ', v:'21 / 28', i:'circle-check', c:'var(--pending)', s:'var(--pending-soft)', d:'เหลือ 7 จุด'},
+      {l:'ลูกหนี้คงค้าง', v:'฿42,360', i:'alert-triangle', c:'var(--danger)', s:'var(--danger-soft)', d:'เกินกำหนด ฿8,200'},
+    ];
+    const feed = [
+      {c:'ร้านน้ำแข็งทิพย์', a:'฿1,200', k:'cash', t:'09:42', e:'สมชาย'},
+      {c:'ก๋วยเตี๋ยวเรือป้านิด', a:'฿450', k:'cash', t:'09:55', e:'สมชาย'},
+      {c:'คาเฟ่ริมคลอง', a:'฿800', k:'credit', t:'10:12', e:'วิรัช'},
+      {c:'ตลาดสดบางพลี (เจ๊หมวย)', a:'฿2,400', k:'cash', t:'10:30', e:'วิรัช'},
+      {c:'โรงแรมบ้านสวน', a:'฿1,600', k:'credit', t:'10:48', e:'อนุชา'},
+    ];
+    const staff = [
+      {n:'สมชาย พ.', done:8, total:10, cash:'฿5,200'},
+      {n:'วิรัช ก.', done:7, total:9, cash:'฿4,850'},
+      {n:'อนุชา ส.', done:6, total:9, cash:'฿4,200'},
+    ];
+    return h('div',{style:{display:'flex',flexDirection:'column',gap:'24px'}},
+      h('div',{style:{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'16px'}},
+        kpis.map((k,i)=>this.card(
+          h('div',{style:{padding:'18px 20px'}},
+            h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},
+              h('span',{style:{fontSize:'13px',color:'var(--ink-2)',fontWeight:500}},k.l),
+              h('span',{style:{width:'34px',height:'34px',borderRadius:'10px',background:k.s,color:k.c,display:'inline-flex',alignItems:'center',justifyContent:'center'}},this.ico(k.i,18))
+            ),
+            h('div',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'27px',marginTop:'10px',fontVariantNumeric:'tabular-nums'}},k.v),
+            h('div',{style:{fontSize:'12px',color:'var(--ink-3)',marginTop:'4px'}},k.d)
+          ),{key:i}
+        ))
+      ),
+      h('div',{style:{display:'grid',gridTemplateColumns:'1.6fr 1fr',gap:'20px',alignItems:'start'}},
+        this.card(h('div',{style:{padding:'20px'}},
+          this.sectionTitle('งานที่เพิ่ง sync กลับ'),
+          h('div',{style:{display:'flex',flexDirection:'column'}},
+            feed.map((f,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:'14px',padding:'12px 6px',borderTop:i?'1px solid var(--line)':'none'}},
+              h('div',{style:{width:'46px',height:'46px',borderRadius:'10px',background:'var(--surface-2)',border:'1px solid var(--line)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ink-3)',flex:'none'}},this.ico('camera',18)),
+              h('div',{style:{flex:1,minWidth:0}},
+                h('div',{style:{fontWeight:600,fontSize:'14.5px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},f.c),
+                h('div',{style:{fontSize:'12px',color:'var(--ink-3)',marginTop:'1px'}},'พนักงาน '+f.e+' · '+f.t+' น.')
+              ),
+              h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'15px',fontVariantNumeric:'tabular-nums'}},f.a),
+              this.chip(f.k)
+            ))
+          )
+        ),{}),
+        h('div',{style:{display:'flex',flexDirection:'column',gap:'20px'}},
+          this.card(h('div',{style:{padding:'20px'}},
+            this.sectionTitle('สถานะพนักงาน'),
+            h('div',{style:{display:'flex',flexDirection:'column',gap:'14px'}},
+              staff.map((s,i)=>h('div',{key:i},
+                h('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'7px'}},
+                  h('span',{style:{width:'30px',height:'30px',borderRadius:'50%',background:'var(--primary-soft)',color:'#fff',display:'inline-flex',alignItems:'center',justifyContent:'center',fontWeight:600,fontSize:'13px'}},s.n[0]),
+                  h('span',{style:{flex:1,fontWeight:500,fontSize:'14px'}},s.n),
+                  h('span',{style:{fontFamily:'var(--font-mono)',fontSize:'12.5px',color:'var(--ink-2)'}},s.done+'/'+s.total),
+                  h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'13px',color:'var(--cash)'}},s.cash)
+                ),
+                h('div',{style:{height:'7px',borderRadius:'999px',background:'var(--surface-2)',overflow:'hidden'}},
+                  h('div',{style:{height:'100%',width:(s.done/s.total*100)+'%',background:'var(--primary-soft)',borderRadius:'999px'}})
+                )
+              ))
+            )
+          ),{}),
+          this.card(h('div',{style:{padding:'18px 20px'}},
+            h('div',{style:{display:'flex',alignItems:'center',gap:'9px',color:'var(--credit)',fontWeight:600,fontSize:'14px',marginBottom:'10px'}},
+              this.ico('notebook-pen',18),'คำขอเครดิตค้าง 3 รายการ'),
+            h('div',{style:{fontSize:'13px',color:'var(--ink-2)',lineHeight:1.55,marginBottom:'14px'}},'คาเฟ่ริมคลอง · ร้านลาบอีสานแซ่บ · โชห่วยป้าแดง'),
+            h('div',{onClick:()=>this.go('credit'),style:{cursor:'pointer'}}, this.btn('ไปหน้าอนุมัติ','chevron-right','outline'))
+          ),{})
+        )
+      )
+    );
+  }
+
+  // ===== ROUTE =====
+  pgRoute(){
+    const h = React.createElement;
+    const stops = [
+      {n:1,c:'ร้านน้ำแข็งทิพย์',it:'น้ำแข็งหลอด 10 ถุง',a:'฿1,200',credit:true,on:false},
+      {n:2,c:'ก๋วยเตี๋ยวเรือป้านิด',it:'น้ำแข็งบด 5 ถุง',a:'฿450',credit:false,on:false},
+      {n:3,c:'คาเฟ่ริมคลอง',it:'น้ำแข็งหลอด 8 ถุง',a:'฿800',credit:true,on:true},
+      {n:4,c:'ตลาดสดบางพลี (เจ๊หมวย)',it:'น้ำแข็งซอง 20 ก้อน',a:'฿2,400',credit:true,on:false},
+      {n:5,c:'โรงแรมบ้านสวน',it:'น้ำแข็งหลอด 12 ถุง',a:'฿1,600',credit:true,on:true},
+      {n:6,c:'ลาบอีสานแซ่บ',it:'น้ำแข็งบด 6 ถุง',a:'฿540',credit:false,on:false},
+    ];
+    return h('div',{style:{display:'grid',gridTemplateColumns:'1fr 320px',gap:'20px',alignItems:'start'}},
+      this.card(h('div',{style:{padding:'20px'}},
+        this.sectionTitle('จุดส่ง · เส้นทางวิรัช (6 จุด)', this.btn('ส่งเส้นทางเข้าเครื่องพนักงาน','send','primary')),
+        h('div',{style:{border:'1px solid var(--line)',borderRadius:'12px',overflow:'hidden'}},
+          h('div',{style:{display:'grid',gridTemplateColumns:'40px 1.6fr 1.4fr 100px 130px',gap:'12px',padding:'11px 16px',background:'var(--surface-2)',fontSize:'12px',fontWeight:600,color:'var(--ink-3)'}},
+            h('span',{},'#'),h('span',{},'ลูกค้า'),h('span',{},'สินค้า'),h('span',{style:{textAlign:'right'}},'ยอด'),h('span',{style:{textAlign:'center'}},'เครดิตได้')),
+          stops.map((s,i)=>h('div',{key:i,style:{display:'grid',gridTemplateColumns:'40px 1.6fr 1.4fr 100px 130px',gap:'12px',padding:'13px 16px',alignItems:'center',borderTop:'1px solid var(--line)',fontSize:'14px'}},
+            h('span',{style:{width:'26px',height:'26px',borderRadius:'50%',background:'var(--primary)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'12px'}},s.n),
+            h('span',{style:{fontWeight:600}},s.c),
+            h('span',{style:{color:'var(--ink-2)',fontSize:'13px'}},s.it),
+            h('span',{style:{textAlign:'right',fontFamily:'var(--font-mono)',fontWeight:600,fontVariantNumeric:'tabular-nums'}},s.a),
+            h('div',{style:{display:'flex',justifyContent:'center'}}, s.credit
+              ? h('span',{style:{width:'46px',height:'26px',borderRadius:'999px',background:s.on?'var(--cash)':'var(--line-strong)',position:'relative',cursor:'pointer',flex:'none'}}, h('span',{style:{position:'absolute',top:'3px',left:s.on?'23px':'3px',width:'20px',height:'20px',borderRadius:'50%',background:'#fff',boxShadow:'var(--sh-sm)',transition:'left .15s'}}))
+              : this.ico('lock',16,'var(--ink-3)'))
+          ))
+        )
+      ),{}),
+      this.card(h('div',{style:{padding:'20px'}},
+        this.sectionTitle('เพิ่มจุดส่ง'),
+        h('div',{style:{display:'flex',flexDirection:'column',gap:'12px'}},
+          this.field('ลูกค้า','เลือกลูกค้า…'),
+          this.field('สินค้า','น้ำแข็งหลอด 10 ถุง'),
+          this.field('ยอดเงิน','฿1,200'),
+          h('div',{style:{marginTop:'4px'}}, this.btn('เพิ่มเข้าเส้นทาง','plus','outline'))
+        ),
+        h('div',{style:{marginTop:'20px',padding:'14px',background:'var(--surface-2)',borderRadius:'12px',fontSize:'13px',color:'var(--ink-2)',lineHeight:1.55}},
+          h('div',{style:{fontWeight:600,color:'var(--ink)',marginBottom:'4px'}},'รวมเส้นทาง'),
+          'น้ำแข็ง 61 ถุง/ก้อน · ยอดรวม ฿6,990')
+      ),{})
+    );
+  }
+  field(label, ph){
+    const h = React.createElement;
+    return h('div',{},
+      h('label',{style:{fontSize:'13px',fontWeight:500,color:'var(--ink-2)'}},label),
+      h('input',{defaultValue:'',placeholder:ph,style:{width:'100%',marginTop:'5px',fontFamily:'var(--font-body)',fontSize:'14px',padding:'11px 13px',border:'1.5px solid var(--line-strong)',borderRadius:'11px',background:'var(--surface)',color:'var(--ink)'}})
+    );
+  }
+
+  // ===== RETURNS =====
+  pgReturns(){
+    const h = React.createElement;
+    const rows = [
+      {c:'ร้านน้ำแข็งทิพย์',it:'น้ำแข็งหลอด 10 ถุง',a:'฿1,200',k:'cash',loc:'13.6512, 100.5482',t:'09:42'},
+      {c:'ก๋วยเตี๋ยวเรือป้านิด',it:'น้ำแข็งบด 5 ถุง',a:'฿450',k:'cash',loc:'13.6498, 100.5511',t:'09:55'},
+      {c:'คาเฟ่ริมคลอง',it:'น้ำแข็งหลอด 8 ถุง',a:'฿800',k:'credit',loc:'13.6471, 100.5534',t:'10:12'},
+      {c:'ตลาดสดบางพลี (เจ๊หมวย)',it:'น้ำแข็งซอง 20 ก้อน',a:'฿2,400',k:'cash',loc:'13.6443, 100.5567',t:'10:30'},
+      {c:'โรงแรมบ้านสวน',it:'น้ำแข็งหลอด 12 ถุง',a:'฿1,600',k:'credit',loc:'13.6402, 100.5601',t:'10:48'},
+    ];
+    return this.card(h('div',{style:{padding:'20px'}},
+      this.sectionTitle('งานที่ส่งกลับวันนี้ · 21 รายการ'),
+      h('div',{style:{border:'1px solid var(--line)',borderRadius:'12px',overflow:'hidden'}},
+        h('div',{style:{display:'grid',gridTemplateColumns:'1.5fr 1.3fr 100px 130px 1fr 70px',gap:'12px',padding:'11px 16px',background:'var(--surface-2)',fontSize:'12px',fontWeight:600,color:'var(--ink-3)'}},
+          h('span',{},'ลูกค้า'),h('span',{},'สินค้า'),h('span',{style:{textAlign:'right'}},'ยอด'),h('span',{},'การจ่าย'),h('span',{},'หลักฐาน'),h('span',{style:{textAlign:'right'}},'เวลา')),
+        rows.map((r,i)=>h('div',{key:i,style:{display:'grid',gridTemplateColumns:'1.5fr 1.3fr 100px 130px 1fr 70px',gap:'12px',padding:'13px 16px',alignItems:'center',borderTop:'1px solid var(--line)',fontSize:'14px'}},
+          h('span',{style:{fontWeight:600}},r.c),
+          h('span',{style:{color:'var(--ink-2)',fontSize:'13px'}},r.it),
+          h('span',{style:{textAlign:'right',fontFamily:'var(--font-mono)',fontWeight:600,fontVariantNumeric:'tabular-nums'}},r.a),
+          h('div',{}, this.chip(r.k)),
+          h('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},
+            h('span',{style:{width:'30px',height:'30px',borderRadius:'7px',background:'var(--surface-2)',border:'1px solid var(--line)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ink-3)',flex:'none'}},this.ico('camera',15)),
+            h('span',{style:{fontFamily:'var(--font-mono)',fontSize:'11px',color:'var(--pending)'}},r.loc)),
+          h('span',{style:{textAlign:'right',fontFamily:'var(--font-mono)',fontSize:'12.5px',color:'var(--ink-3)'}},r.t)
+        ))
+      )
+    ),{});
+  }
+
+  // ===== CREDIT =====
+  pgCredit(){
+    const h = React.createElement;
+    const reqs = [
+      {c:'คาเฟ่ริมคลอง',by:'วิรัช ก.',limit:'฿5,000',reason:'ลูกค้าประจำ 2 ปี สั่งทุกวัน ขอผ่อนชำระรายสัปดาห์'},
+      {c:'ร้านลาบอีสานแซ่บ',by:'สมชาย พ.',limit:'฿3,000',reason:'เปิดร้านใหม่ ขอเครดิตช่วงตั้งตัว'},
+      {c:'โชห่วยป้าแดง',by:'อนุชา ส.',limit:'฿2,000',reason:'สั่งประจำสัปดาห์ละ 3 ครั้ง จ่ายตรงเวลา'},
+    ];
+    return h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(340px,1fr))',gap:'18px'}},
+      reqs.map((r,i)=>this.card(h('div',{style:{padding:'20px'}},
+        h('div',{style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px'}},
+          h('div',{},
+            h('div',{style:{fontFamily:'var(--font-display)',fontWeight:600,fontSize:'17px'}},r.c),
+            h('div',{style:{fontSize:'12.5px',color:'var(--ink-3)',marginTop:'2px'}},'ผู้ขอ: '+r.by)),
+          this.chip('pending')),
+        h('div',{style:{display:'flex',alignItems:'baseline',gap:'8px',margin:'16px 0 4px'}},
+          h('span',{style:{fontSize:'13px',color:'var(--ink-2)'}},'วงเงินที่ขอ'),
+          h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'22px',color:'var(--credit)'}},r.limit)),
+        h('div',{style:{fontSize:'13px',color:'var(--ink-2)',lineHeight:1.55,background:'var(--surface-2)',borderRadius:'10px',padding:'11px 13px',marginTop:'10px',minHeight:'62px'}},r.reason),
+        h('div',{style:{display:'flex',gap:'10px',marginTop:'16px'}},
+          h('div',{style:{flex:1}}, this.btn('อนุมัติ','check','green')),
+          this.btn('ปฏิเสธ','x','danger'))
+      ),{key:i}))
+    );
+  }
+
+  // ===== ACCOUNTS =====
+  pgAccounts(){
+    const h = React.createElement;
+    const recon = [
+      {n:'สมชาย พ.',expect:'฿5,200',actual:'฿5,200',ok:true},
+      {n:'วิรัช ก.',expect:'฿4,850',actual:'฿4,850',ok:true},
+      {n:'อนุชา ส.',expect:'฿4,200',actual:'฿4,050',ok:false},
+    ];
+    const aging = [
+      {b:'1–30 วัน',a:'฿24,160',pct:57,c:'var(--cash)'},
+      {b:'31–60 วัน',a:'฿10,000',pct:24,c:'var(--credit)'},
+      {b:'60+ วัน',a:'฿8,200',pct:19,c:'var(--danger)'},
+    ];
+    const pnl = [
+      {l:'รายได้รวม',v:'฿428,500',c:'var(--ink)'},
+      {l:'− ต้นทุนน้ำแข็ง',v:'฿186,300',c:'var(--ink-2)'},
+      {l:'− ค่าใช้จ่าย (น้ำมัน/แรงงาน)',v:'฿94,800',c:'var(--ink-2)'},
+      {l:'= กำไรสุทธิ',v:'฿147,400',c:'var(--cash)'},
+    ];
+    return h('div',{style:{display:'flex',flexDirection:'column',gap:'20px'}},
+      h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'20px',alignItems:'start'}},
+        this.card(h('div',{style:{padding:'20px'}},
+          this.sectionTitle('กระทบยอดเงินสดรายวัน'),
+          h('div',{style:{display:'flex',flexDirection:'column',gap:'10px'}},
+            recon.map((r,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:'12px',padding:'12px 14px',borderRadius:'11px',background:r.ok?'var(--cash-soft)':'var(--danger-soft)'}},
+              h('span',{style:{flex:1,fontWeight:600,fontSize:'14px'}},r.n),
+              h('span',{style:{fontFamily:'var(--font-mono)',fontSize:'13px',color:'var(--ink-2)'}},'คาด '+r.expect),
+              h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'14px'}},r.actual),
+              h('span',{style:{display:'inline-flex',alignItems:'center',gap:'5px',fontWeight:600,fontSize:'12.5px',color:r.ok?'var(--cash)':'var(--danger)'}},
+                this.ico(r.ok?'circle-check':'alert-triangle',15), r.ok?'ตรง':'ขาด ฿150')
+            ))
+          )
+        ),{}),
+        this.card(h('div',{style:{padding:'20px'}},
+          this.sectionTitle('AR Aging · ลูกหนี้คงค้าง ฿42,360'),
+          h('div',{style:{display:'flex',height:'12px',borderRadius:'999px',overflow:'hidden',marginBottom:'16px'}},
+            aging.map((a,i)=>h('div',{key:i,style:{width:a.pct+'%',background:a.c}}))),
+          h('div',{style:{display:'flex',flexDirection:'column',gap:'10px'}},
+            aging.map((a,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:'10px'}},
+              h('span',{style:{width:'12px',height:'12px',borderRadius:'3px',background:a.c}}),
+              h('span',{style:{flex:1,fontSize:'14px',fontWeight:i===2?600:400,color:i===2?'var(--danger)':'var(--ink)'}},a.b),
+              h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'14px'}},a.a)
+            ))
+          )
+        ),{})
+      ),
+      this.card(h('div',{style:{padding:'20px'}},
+        this.sectionTitle('สรุป P&L · มิถุนายน 2569'),
+        h('div',{style:{display:'flex',flexDirection:'column'}},
+          pnl.map((p,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'13px 6px',borderTop:i?'1px solid var(--line)':'none'}},
+            h('span',{style:{fontSize:'15px',fontWeight:i===3?600:400,color:p.c}},p.l),
+            h('span',{style:{fontFamily:'var(--font-mono)',fontWeight:600,fontSize:i===3?'20px':'16px',color:p.c,fontVariantNumeric:'tabular-nums'}},p.v)
+          ))
+        )
+      ),{})
+    );
+  }
+
+  // ===== CUSTOMERS =====
+  pgCustomers(){
+    const h = React.createElement;
+    const rows = [
+      {c:'ร้านน้ำแข็งทิพย์',t:'ร้านค้าปลีก',st:'ok',limit:'฿5,000',due:'฿0'},
+      {c:'คาเฟ่ริมคลอง',t:'ร้านกาแฟ',st:'ok',limit:'฿5,000',due:'฿1,600'},
+      {c:'ตลาดสดบางพลี (เจ๊หมวย)',t:'ค้าส่ง',st:'ok',limit:'฿10,000',due:'฿4,200'},
+      {c:'โรงแรมบ้านสวน',t:'โรงแรม',st:'ok',limit:'฿8,000',due:'฿3,000'},
+      {c:'ก๋วยเตี๋ยวเรือป้านิด',t:'ร้านอาหาร',st:'off',limit:'—',due:'฿0'},
+      {c:'ลาบอีสานแซ่บ',t:'ร้านอาหาร',st:'off',limit:'—',due:'฿0'},
+    ];
+    return this.card(h('div',{style:{padding:'20px'}},
+      this.sectionTitle('ลูกค้าทั้งหมด · 124 ร้าน', this.btn('เพิ่มลูกค้า','plus','outline')),
+      h('div',{style:{border:'1px solid var(--line)',borderRadius:'12px',overflow:'hidden'}},
+        h('div',{style:{display:'grid',gridTemplateColumns:'1.6fr 1fr 130px 110px 110px 140px',gap:'12px',padding:'11px 16px',background:'var(--surface-2)',fontSize:'12px',fontWeight:600,color:'var(--ink-3)'}},
+          h('span',{},'ชื่อ'),h('span',{},'ประเภท'),h('span',{},'เครดิต'),h('span',{style:{textAlign:'right'}},'วงเงิน'),h('span',{style:{textAlign:'right'}},'ยอดค้าง'),h('span',{style:{textAlign:'center'}},'จัดการ')),
+        rows.map((r,i)=>h('div',{key:i,style:{display:'grid',gridTemplateColumns:'1.6fr 1fr 130px 110px 110px 140px',gap:'12px',padding:'13px 16px',alignItems:'center',borderTop:'1px solid var(--line)',fontSize:'14px'}},
+          h('span',{style:{fontWeight:600}},r.c),
+          h('span',{style:{color:'var(--ink-2)',fontSize:'13px'}},r.t),
+          h('div',{}, this.chip(r.st)),
+          h('span',{style:{textAlign:'right',fontFamily:'var(--font-mono)',fontSize:'13.5px'}},r.limit),
+          h('span',{style:{textAlign:'right',fontFamily:'var(--font-mono)',fontWeight:600,fontSize:'13.5px',color:r.due==='฿0'?'var(--ink-3)':'var(--danger)'}},r.due),
+          h('div',{style:{display:'flex',justifyContent:'center'}},
+            h('button',{style:{fontFamily:'var(--font-body)',fontSize:'12.5px',fontWeight:600,padding:'7px 12px',borderRadius:'9px',cursor:'pointer',border:'1.5px solid var(--line-strong)',background:'transparent',color:r.st==='ok'?'var(--danger)':'var(--cash)'}}, r.st==='ok'?'ปิดเครดิต':'เปิดเครดิต'))
+        ))
+      )
+    ),{});
+  }
+}
+</script>
+</body>
+</html>
